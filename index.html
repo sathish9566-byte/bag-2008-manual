@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAG 2008 Interactive Manual</title>
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --accent: #2e7d32;
+            --bg: #f4f7f4;
+            --white: #ffffff;
+            --text: #1a1a1a;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.5; }
+        
+        header { background: var(--primary); color: white; padding: 20px; text-align: center; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; }
+        h1 { margin: 0; font-size: 1.3rem; }
+        .breadcrumb { background: var(--accent); color: white; padding: 10px 20px; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+        .container { padding: 15px; max-width: 800px; margin: auto; min-height: 80vh; }
+
+        /* Button Grids */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; animation: slideUp 0.3s ease-out; }
+        .crop-card, .disease-card { 
+            background: var(--white); border: 1px solid #e0e0e0; padding: 20px; text-align: center; 
+            border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .crop-card:active, .disease-card:active { transform: scale(0.95); background: #e8f5e9; }
+        
+        /* Details View */
+        .details-view { background: var(--white); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); animation: fadeIn 0.4s; }
+        .details-header { background: #e8f5e9; padding: 20px; border-bottom: 2px solid var(--primary); font-weight: 700; color: var(--primary); font-size: 1.1rem; }
+        
+        .spec-box { padding: 15px; border-bottom: 1px solid #f0f0f0; }
+        .label { display: block; font-size: 0.75rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        
+        ul { margin: 0; padding-left: 20px; }
+        li { margin-bottom: 6px; font-size: 0.95rem; }
+        .fav-pill { background: #fffde7; padding: 8px 12px; border-radius: 6px; border-left: 4px solid #fbc02d; font-size: 0.9rem; font-style: italic; }
+
+        .back-btn { background: #333; color: white; padding: 8px 16px; border-radius: 8px; border: none; margin-bottom: 15px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Adapt to mobile single column if narrow */
+        @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>BAG 2008 | VAIAL Portal</h1>
+</header>
+
+<div class="breadcrumb" id="bc" onclick="goHome()" style="display:none;">
+    <span>🏠 Home</span> <span id="bc-crop"></span> <span id="bc-disease"></span>
+</div>
+
+<div class="container" id="app">
+    </div>
+
+<script>
+    const data = {
+        "Wheat": [
+            { name: "Black or Stem Rust", symptoms: ["Elongated reddish-brown pustules on stems.", "Pustules run parallel with long axis.", "Coalesce and burst exposing reddish mass.", "Later, black teliospores expose black colour."], cycle: ["Primary: Uredospores carried from hills to plains.", "Secondary: Spread via windblown uredospores."], conditions: "Hot days (25-30°C), mild nights (15-20°C), wet leaves.", mgmt: ["Eradicate self-sown plants/weed hosts.", "Grow Kalyanasona or Sonalika.", "Seed dressing with Plantavax @ 0.1%.", "Spray Plantavax @ 0.1% (15-day intervals)."] },
+            { name: "Leaf or Brown Rust", symptoms: ["Minute, round, orange sori irregularly on leaves.", "Sori turn brown with maturity.", "Small, oval, black telia covered by epidermis."], cycle: ["Primary: Uredospores carried to the plains.", "Secondary: Windblown uredospores."], conditions: "Free moisture and temperature between 20-30°C.", mgmt: ["Grow Lerma Rojo or Safed Lerma.", "Spray Plantavax @ 0.1%.", "Removal of weed hosts."] },
+            { name: "Yellow or Stripe Rust", symptoms: ["Bright yellow pustules in linear rows.", "Sori are sub-epidermal and remain covered.", "Teleutosori late season produce black crust."], cycle: ["Primary: Uredospores carried to the plains.", "Secondary: Windblown uredospores."], conditions: "Optimum 8-13°C; heavy rainfall. No infection > 23°C.", mgmt: ["Grow Sonalika or Choti Lerma.", "Spray Plantavax @ 0.1%.", "Removal of weed hosts."] },
+            { name: "Loose Smut", symptoms: ["Symptoms evident at emergence of ears.", "Spikelets transform into mass of black spores.", "Infected ears emerge earlier than healthy."], cycle: ["Primary: Internally seed borne (dormant mycelium).", "Secondary: Wind-borne smut spores during flowering."], conditions: "20-21°C and high RH (60-80%) during flowering.", mgmt: ["Solar seed treatment: 4h soak, 5h sun.", "Vitavax power @ 0.2% seed treatment.", "Grow WG 307 or HD 450."] },
+            { name: "Kernal Bunt", symptoms: ["Infection confined to a few grains irregularly.", "Grain reduced to black shiny sac of spores.", "Foul smell due to Trimethyl amine."], cycle: ["Primary: Secondary sporidia from primary sporidia.", "Secondary: Wind-borne secondary sporidia."], conditions: "19-23°C, high humidity, cloud/rain during anthesis.", mgmt: ["Strict quarantine; disease-free seed.", "Judicious application of nitrogen.", "Intercropping with Gram or Lentil."] },
+            { name: "Powdery Mildew", symptoms: ["Grayish white powdery growth on leaf/stem.", "Powdery growth later becomes black lesions.", "Affected leaves die off prematurely."], cycle: ["Primary: Spread by ascospores.", "Secondary: Air-borne conidia."], conditions: "Temperature of 20-21°C is ideal.", mgmt: ["Spray dust sulphur @ 40Kg/ha.", "Spray Calixin or Karathane @ 0.1%.", "Grow resistant VL 421."] },
+            { name: "Alternaria Leaf Blight", symptoms: ["Reddish brown oval spots on seedlings.", "Several spots coalesce causing leaf drying.", "Heavily infected fields display burnt appearance."], cycle: ["Primary: Externally/internally seed-borne conidia.", "Secondary: Wind-borne conidia."], conditions: "Temperature of 25°C and high RH.", mgmt: ["Soak seeds 4h, Hot water dip 52°C for 10 min.", "Spray Mancozeb @ 0.25% or Zineb @ 0.25%.", "Grow resistant Co.25."] },
+            { name: "Ear Cockle (Nematode)", symptoms: ["Wrinkling, twisting, and leaf distortion.", "Small round galls produced on leaves.", "Kernels replaced by dark nematode galls."], cycle: ["Primary: Seeds contaminated with galls.", "Secondary: Larvae escape galls in moist soil."], conditions: "Moist soil favoring larval migration.", mgmt: ["Sow gall-free seeds.", "Brine salt floatation (160g NaCl/L).", "Soil Carbofuran @ 1kg a.i. per ha."] }
+        ],
+        "Gram": [
+            { name: "Fusarium Wilt", symptoms: ["Drooping of petioles/leaflets; sudden death.", "Vascular discolouration on splitting stem.", "Leaves turn yellow then light brown."], cycle: ["Primary: Soil-borne chlamydospores.", "Secondary: Irrigation water/tools."], conditions: "High soil temp (>25°C), monocropping.", mgmt: ["Seed treat with Vitavax power (2g/kg).", "Heavy doses of organic/green manure.", "6-year crop rotation."] },
+            { name: "Grey Mould", symptoms: ["Soft rot at the base of the stem.", "Tissues covered with fluffy grey mould.", "Small black sclerotia form on dead tissue."], cycle: ["Primary: Infected seed/plant debris.", "Secondary: Air currents carrying spores."], conditions: "High soil temperature and high moisture.", mgmt: ["Seed treat with Trichoderma viride @ 4g/kg.", "Apply green manure.", "6-year crop rotation."] },
+            { name: "Ascochyta Blight", symptoms: ["Blighted plants appear in patches.", "Round necrotic spots with grey centres.", "Spots appear on stems and pods."], cycle: ["Primary: Seed pycnidia and debris in soil.", "Secondary: Air-borne conidia."], conditions: "Night 10°C, Day 20°C; cloudy weather/rain.", mgmt: ["Destroy infected plant debris.", "Rotation with cereals.", "Spray Carbendazim @ 0.1%."] }
+        ],
+        "Lentil": [
+            { name: "Rust", symptoms: ["Small, oval brown sori on both surfaces.", "Sori cover maximum area of leaf.", "Infected leaves wither and fall."], cycle: ["Primary: Alternate host spores (Bean/Pea).", "Secondary: Aeciospores."], conditions: "Low temperature and moist conditions.", mgmt: ["Remove infected plants.", "Spray Plantavax @ 0.2%.", "Grow resistant varieties."] },
+            { name: "Wilt", symptoms: ["Seedling wilt: drooping and drying.", "Adult: leaflet closure without shedding.", "Vascular discolouration occurs."], cycle: ["Primary: Dormant hyphae/chlamydospores in soil.", "Secondary: Conidia in irrigation water."], conditions: "Soil temperature of 23-27°C.", mgmt: ["Treat delinted seeds with Vitavax @ 2g/kg.", "Deep summer ploughing; burn debris."] }
+        ],
+        "Pea": [
+            { name: "Downy Mildew", symptoms: ["Systemic: yellowish-green, stunted plants.", "Greenish-yellow blotches on upper surface.", "Downy growth on lower leaf surface."], cycle: ["Primary: Infected seed.", "Secondary: Zoospores."], conditions: "Cold (5-15°C) and RH >90%.", mgmt: ["Seed treatment with Metalaxyl @ 6g/kg.", "Foliar spray with Ridomil gold @ 0.2%.", "Remove infected plants."] },
+            { name: "Powdery Mildew", symptoms: ["White floury patches on leaves and stems.", "Parts turn greyish-brown; dirty appearance.", "Premature defoliation."], cycle: ["Primary: Ascospores.", "Secondary: Windblown conidia."], conditions: "Dry weather and low humidity.", mgmt: ["Clean cultivation; remove vines.", "Spray Wettable Sulphur @ 0.3% or Karathane."] },
+            { name: "Rust", symptoms: ["Small, light brown sori on both surfaces.", "Infected leaves wither and fall.", "Sori cover entire leaf surface."], cycle: ["Primary: Spores on alternate host (Bean).", "Secondary: Aeciospores."], conditions: "Low temperature and moist conditions.", mgmt: ["Remove infected plants.", "Apply Plantavax @ 0.1%.", "Grow resistant varieties."] }
+        ],
+        "Sugarcane": [
+            { name: "Red Rot", symptoms: ["Internal red tissue; white cross-patches.", "Split stems emit acidic-sour odour.", "Red spots on leaf mid-ribs."], cycle: ["Primary: Infected setts.", "Secondary: Conidia via water and tools."], conditions: "Waterlogging; insect injuries; ratooning.", mgmt: ["Avoid ratooning diseased crops.", "Soak setts in 0.1% Carbendazim.", "Burn trash and stubbles."] },
+            { name: "Smut", symptoms: ["Central shoot is long, black, whip-like.", "Whip releases black teliospores.", "Affected plants are stunted."], cycle: ["Primary: Infected setts.", "Secondary: Spores via air currents."], conditions: "Monoculturing; dry weather in tillering.", mgmt: ["Hot water treat setts (50°C, 2hr).", "Roguing clumps in polythene bags.", "Plant healthy disease-free setts."] },
+            { name: "Wilt", symptoms: ["Canes wither in groups (4-5 months).", "Midribs turn yellow; lamina remains green.", "Pith shows reddish discolouration."], cycle: ["Primary: Infected setts.", "Secondary: Wind, rain, irrigation."], conditions: "High temp, low RH, alkaline soils.", mgmt: ["Hot water (50°C) + Carbendazim dip.", "Avoid ratooning.", "Burn trash and stubbles."] },
+            { name: "Pokkah Boeng", symptoms: ["Chlorotic: wrinkling/twisting of leaves.", "Acute: top rot of tender apical tissue.", "Knife cut: transverse cuts in rind."], cycle: ["Primary: Air-borne transmission.", "Secondary: Infected setts/water."], conditions: "Cool and dry conditions for debris.", mgmt: ["Spray 0.1% Carbendazim.", "Rogue top rot canes.", "Burn plant debris."] },
+            { name: "Ratoon Stunt", symptoms: ["Stunted growth; yellowish foliage.", "Pink colour pin heads near nodes.", "Discoloured vascular bundles."], cycle: ["Primary: Use of diseased setts.", "Secondary: Contaminated harvesting tools."], conditions: "High temp, low RH, alkaline soils.", mgmt: ["Hot air (54°C) for 8 hours.", "Hot water (50°C) for 2 hours.", "Sterilize knives with antiseptic."] },
+            { name: "Grassy Stunt", symptoms: ["Numerous lanky bushy tillers.", "Leaves pale yellow/chlorotic, thin.", "Young leaves are white (Albino)."], cycle: ["Primary: Collateral host (Sorghum).", "Secondary: Aphid vector (Aphis maidis)."], conditions: "Presence of aphids and Sorghum host.", mgmt: ["Hot water (52°C) + Carbendazim dip.", "Spray Malathion for vector control.", "Avoid ratooning."] }
+        ],
+        "Cotton": [
+            { name: "Vascular Wilt", symptoms: ["Cotyledon yellowing/browning.", "Marginal chlorosis spreading to midrib.", "Black vascular streaks."], cycle: ["Primary: Soil-borne chlamydospores.", "Secondary: Conidia via irrigation water."], conditions: "Temp 20-30°C; heavy alkaline soils.", mgmt: ["Vitavax power (2g/kg) on delinted seeds.", "Deep summer ploughing; burn debris.", "Grow resistant varieties."] },
+            { name: "Anthracnose", symptoms: ["Girdling of seedling collar; wilt.", "Small red-brown spots on bolls.", "Lint stained yellow; brittle fiber."], cycle: ["Primary: Seed mycelium/debris conidia.", "Secondary: Air-borne conidia."], conditions: "Rainfall during boll formation.", mgmt: ["Spray Carbendazim + Mancozeb @ 0.2%.", "Delinted seed treat (2g/kg).", "Rogue reservoir weed hosts."] },
+            { name: "Black Arm / Bacterial Blight", symptoms: ["Angular Leaf Spot: dark green spots.", "Black Arm: dark stem lesions/breaking.", "Bolls show water-soaked spots."], cycle: ["Primary: Seed-borne slimy mass on fuzz.", "Secondary: Rain splash/wind/insects."], conditions: "30-40°C temp; high RH (85%).", mgmt: ["Spray Streptomycin (500 ppm) + COC.", "Destroy infected debris.", "Early sowing and good tillage."] }
+        ],
+        "Sunflower": [
+            { name: "Sclerotinia Stem Rot", symptoms: ["White cottony mycelium at base.", "Mustard-sized sclerotia on stem.", "Leaves turn gray-green, curl, die."], cycle: ["Primary: Soil-borne sclerotia.", "Secondary: Spread via water/tools."], conditions: "Moisture alternating with water stress.", mgmt: ["Seed treat with Vitavax power @ 0.3%.", "Use Trichoderma harzianum.", "Spray Validamycin @ 0.2%."] },
+            { name: "Alternaria Leaf Spot", symptoms: ["Dark brown spots with concentric rings.", "Spots surrounded by chlorotic zone.", "Rotting of flower heads."], cycle: ["Primary: Seed-borne; debris.", "Secondary: Windblown conidia."], conditions: "Rainy weather; cool winter.", mgmt: ["Spray Mancozeb @ 0.2%.", "Destroy debris.", "Spray at 10-day intervals."] }
+        ],
+        "Mustard": [
+            { name: "Alternaria Leaf Spot", symptoms: ["Small dark spots; concentric rings.", "Spots coalesce causing blighting.", "Fungus survives in crop debris."], cycle: ["Primary: Dormant mycelium in debris.", "Secondary: Air-borne conidia."], conditions: "Humid conditions.", mgmt: ["Spray Mancozeb @ 0.25%.", "Seed treat with Vitavax @ 2g/kg.", "Destroy debris."] },
+            { name: "Downy Mildew", symptoms: ["Greyish patches on lower leaf surface.", "Hypertrophy causes Stag Head.", "No siliqua or seed produced."], cycle: ["Primary: Soil-borne oospores.", "Secondary: Wind-borne sporangia."], conditions: "Wet and cool conditions.", mgmt: ["Metalaxyl (Apron) @ 6g/kg.", "Spray Ridomil gold @ 0.2%.", "Rotation with non-crucifers."] },
+            { name: "White Rust", symptoms: ["White/creamy pustules on leaves.", "Systemic infection: Stag Head.", "Severe stem infection damage."], cycle: ["Primary: Oospores in host tissues.", "Secondary: Zoospores via rain."], conditions: "Moist weather conditions.", mgmt: ["Seed dressing with Metalaxyl @ 6g/kg.", "Spray Ridomil gold @ 0.2%.", "Destroy debris."] },
+            { name: "Sclerotinia Stem Rot", symptoms: ["Stems with cottony white growth.", "Affected stems appear bleached/shred.", "Hard black sclerotia inside stem."], cycle: ["Primary: Soil-borne sclerotia.", "Secondary: Irrigation water."], conditions: "High RH and temp 18-25°C.", mgmt: ["5-year rotation schedule.", "Control broad-leaved weeds.", "Plant thoroughly cleaned seed."] }
+        ],
+        "Potato": [
+            { name: "Late Blight", symptoms: ["Small faded green patches on tips.", "Downy growth on leaf lower surface.", "Rusty brown necrosis in tubers."], cycle: ["Primary: Infected tubers or oospores.", "Secondary: Wind/water conidia."], conditions: "RH >90%; Temp 12-24°C.", mgmt: ["Metalaxyl (0.1%) or Mancozeb (0.25%).", "High ridging (10-15cm).", "Grow resistant Kufri varieties."] },
+            { name: "Early Blight", symptoms: ["Brown-black spots; concentric rings.", "Several spots coalesce/spread.", "Shot holes visible on fruits."], cycle: ["Primary: Infected tubers.", "Secondary: Conidia."], conditions: "Low temperature; High humidity.", mgmt: ["Spray Mancozeb @ 0.25%.", "Use healthy seed tubers.", "Field sanitation."] },
+            { name: "Mild Mosaic (PVX)", symptoms: ["Light yellow mottling; crinkling.", "Interveinal necrosis of foliage.", "Diseased plants stunted."], cycle: ["Source: Latent virus.", "Spread: Mechanical contact, knives."], conditions: "High density; mechanical rubbing.", mgmt: ["Use disease-free seed tubers.", "Roguing of diseased plants.", "Clean harvesting tools."] },
+            { name: "Severe Mosaic (PVY)", symptoms: ["Chlorotic necrotic leaf streaks.", "Vein necrosis; leaf drop streak.", "Rugosity and leaf twisting."], cycle: ["Source: Infected tubers.", "Spread: Aphids (Myzus persicae)."], conditions: "Presence of aphid populations.", mgmt: ["Aphid control: Dimethoate @ 0.2%.", "Roguing; disease-free seed."] },
+            { name: "Leaf Roll", symptoms: ["Upward leaf rolling; stiff texture.", "Stunted stiff upright growth.", "Phloem necrosis in tubers."], cycle: ["Source: Infected seed tubers.", "Spread: Aphids."], conditions: "Presence of aphids/infected stock.", mgmt: ["Aphid control: Dimethoate @ 0.2%.", "Use certified disease-free seed.", "Field monitoring."] },
+            { name: "Black Scruf", symptoms: ["Black speck/russet scab on tubers.", "Dark brown colour on eyes.", "Hard dry rot; internal browning."], cycle: ["Primary: Soil-borne sclerotia.", "Secondary: Disseminated by water."], conditions: "Cool, wet weather (23°C).", mgmt: ["Mercuric chloride seed treatment.", "Fallow land for 2 years.", "Plant sporulated tubers shallow."] }
+        ],
+        "Cucurbits": [
+            { name: "Downy Mildew", symptoms: ["Yellow angular spots on leaves.", "Purplish downy growth on lower side.", "Leaves turn yellow and fall."], cycle: ["Primary: Debris or collateral hosts.", "Secondary: Wind sporangia/rain."], conditions: "Cool and moist weather.", mgmt: ["Spray Metalaxyl + Mancozeb @ 0.2%.", "Destroy cucurbitaceous weeds.", "Maintain field hygiene."] },
+            { name: "Powdery Mildew", symptoms: ["Whitish powdery growth on stems.", "Areas turn brown and dry.", "Premature defoliation/death."], cycle: ["Primary: Ascospores.", "Secondary: Wind borne conidia."], conditions: "Cool dry weather; high RH.", mgmt: ["Spray Calixin or Karathane @ 0.2%.", "Remove/destroy diseased parts.", "Plant resistant varieties."] },
+            { name: "Vascular Wilt", symptoms: ["Single leaf suddenly wilts (green).", "Entire plant shrivels and dies.", "Creamy white bacterial ooze."], cycle: ["Primary: Bacteria on cucumber beetle.", "Secondary: Spread by beetles."], conditions: "High beetle populations.", mgmt: ["Insecticides against beetles.", "Early control from emergence.", "Resistant varieties."] }
+        ],
+        "Onion & Garlic": [
+            { name: "Purple Blotch", symptoms: ["Concentric velvety rings on leaves.", "Leaves break/hang down.", "Severely infected crop dries up."], cycle: ["Primary: Debris and seed bulb.", "Secondary: Air-borne conidia."], conditions: "Warm humid; rains or heavy dew.", mgmt: ["Seed treat: Vitavax power (2g/kg).", "Spray Mancozeb @ 0.25%.", "Select disease-free bulbs."] },
+            { name: "Stemphylium Blight", symptoms: ["Small water-soaked yellow lesions.", "Centres turn dark olive/black.", "Extensive leaf blighting."], cycle: ["Primary: Debris and seed bulb.", "Secondary: Air-borne conidia."], conditions: "Warm humid weather; rains.", mgmt: ["Carbendazim + Mancozeb @ 0.25%.", "Sanitize field debris.", "Crop rotation."] }
+        ],
+        "Chilli": [
+            { name: "Anthracnose / Die-back", symptoms: ["Necrosis from tip backwards.", "Sunken pinkish spots on fruits.", "Black acervuli in concentric rings."], cycle: ["Primary: Ascospores.", "Secondary: Conidia."], conditions: "28°C and RH >97%; frequent rain.", mgmt: ["Seed treat with Vitavax @ 2g/kg.", "Spray Carbendazim + Mancozeb @ 0.2%.", "Remove reservoir weed hosts."] },
+            { name: "Fusarium Wilt", symptoms: ["Initial slight foliage yellowing.", "Permanent wilt; leaves attached.", "Upper leaves wilt first."], cycle: ["Primary: Chlamydospores.", "Secondary: Conidia."], conditions: "Acidic or light soils; poor drainage.", mgmt: ["Mix Trichoderma (2kg) with FYM.", "Drench 1% Bordeaux mixture.", "Seed treat: 2g Carbendazim/kg."] },
+            { name: "Chilli Leaf Curl", symptoms: ["Leaves curl towards midrib.", "Stunted growth; short internodes.", "No pollen in anthers."], cycle: ["Primary: Diseased wild plants.", "Secondary: White fly vector."], conditions: "High humidity, mild temp.", mgmt: ["Dimethoate @ 0.2% for vector.", "Uproot diseased plants.", "Grow resistant varieties."] }
+        ],
+        "Turmeric": [
+            { name: "Leaf Spot", symptoms: ["Elliptic spots with grayish centers.", "Dark brown margin; yellow halo.", "Several spots coalesce/necrotic."], cycle: ["Primary: Infected plant debris.", "Secondary: Air borne conidia."], conditions: "Cool and humid weather.", mgmt: ["Rhizome COC @ 0.25% treatment.", "Spray Carbendazim + Mancozeb.", "Avoid excess shading."] }
+        ],
+        "Coriander": [
+            { name: "Stem Gall", symptoms: ["Galls on leaves and stems.", "Shape of seeds changes.", "Plant growth severely affected."], cycle: ["Primary: Chlamydospores.", "Secondary: Conidia."], conditions: "pH 7.5; excessive N; High RH.", mgmt: ["Seed treat with Vitavax @ 2g/kg.", "Sowing Oct 16 or Nov 16.", "Use resistant JD 1 or UD 20."] }
+        ],
+        "Marigold": [
+            { name: "Botrytis Blight", symptoms: ["Flower necrotic; die.", "Gray mass of spores on tissue.", "Wet condition rot."], cycle: ["Primary: Infected flowers.", "Secondary: Conidia."], conditions: "High humidity and rain.", mgmt: ["Spray Copper Oxychloride @ 0.3%.", "Space plants for circulation.", "Remove dead/dying plant parts."] }
+        ],
+        "Rose": [
+            { name: "Die-back", symptoms: ["Infection starts from pruned twigs.", "Infected twig dries downwards.", "Older bushes more attacked."], cycle: ["Primary: Pycnidia in dead twigs.", "Secondary: Conidia in irrigation."], conditions: "Cool moist; neglected plants.", mgmt: ["Spray COC @ 0.3% (Sept/Oct).", "Protect cut ends: Chaubattia paste.", "Remove diseased twigs."] },
+            { name: "Powdery Mildew", symptoms: ["Grayish powdery mass under leaves.", "Rolling and curling of leaf margins.", "Floral parts dwarfed/dried."], cycle: ["Primary: Ascospores.", "Secondary: Wind-borne conidia."], conditions: "Cool and dry climate.", mgmt: ["Wettable Sulphur or Carbendazim.", "Collect/destroy infected debris.", "Resistant: Ashwini, Surabh."] },
+            { name: "Black Spot", symptoms: ["Dark brown tar spots; fringed.", "Leaves turn brown and defoliate.", "Attacks stems and flowers."], cycle: ["Primary: Pycnidia/Ascospores in debris.", "Secondary: Wind-borne conidia."], conditions: "High humidity.", mgmt: ["Spray Carbendazim @ 0.2% weekly.", "Avoid shade/extensive irrigation.", "Collect/destroy affected parts."] }
+        ],
+        "Mango": [
+            { name: "Anthracnose", symptoms: ["Yellow-brown spots; black margins.", "Foliage twists; defoliation.", "Hardening/decay of fruit pulp."], cycle: ["Primary: Infected leaves/branches.", "Secondary: Rain splash/wind rain."], conditions: "25°C and RH 95-97%.", mgmt: ["Hot water treat (50-55°C).", "Spray Carbendazim @ 0.1%.", "Prune diseased twigs."] },
+            { name: "Malformation", symptoms: ["Vegetative: bunchy top/swollen.", "Floral: bunch of hard flowers.", "Low percentage bisexual flowers."], cycle: ["Primary: Malformed inflorescence.", "Secondary: Conidia or eriophid mites."], conditions: "Temp 8-27°C; RH >85%.", mgmt: ["Spray 200ppm NAA before blossom.", "Avoid scion from diseased trees.", "Spray Carbendazim @ 0.1%."] },
+            { name: "Powdery Mildew", symptoms: ["Whitish growth on inflorescence.", "Leaves twisted; defoliate.", "Fruits drop at pea size."], cycle: ["Primary: Infected plant debris.", "Secondary: Wind-borne conidia."], conditions: "Warm humid; cool nights.", mgmt: ["Wettable Sulphur @ 0.3%.", "Spray Karathane after fruit set.", "Sanitize orchard."] },
+            { name: "Bacterial Canker", symptoms: ["Water-soaked leaf lesions.", "Canker on petioles, twigs, fruit.", "Spots surrounded by yellow halo."], cycle: ["Survival: 8 months in leaves.", "Spread: Rain; infected nursery stock."], conditions: "Rainy weather and high humidity.", mgmt: ["Streptocycline + COC sprays.", "Monthly COC sprays (0.3%).", "Select disease-free nursery stock."] }
+        ],
+        "Citrus": [
+            { name: "Gummosis", symptoms: ["Water-soaked basal stem patches.", "Bark shreds in vertical strips.", "Profuse gum exudation."], cycle: ["Primary: Oospore.", "Secondary: Zoospores spread by water."], conditions: "Flood irrigation; heavy soils.", mgmt: ["High budding (30-46 cm).", "Soil drench Metalaxyl 0.2%.", "Double ring irrigation method."] },
+            { name: "Citrus Canker", symptoms: ["Yellow spots turn brown/corky.", "Characteristic yellow halo.", "Coalesced lesions on fruits."], cycle: ["Primary: Infected plant parts.", "Secondary: Rain splash; Leaf miners."], conditions: "Free moisture; 20-30°C.", mgmt: ["Streptocycline @ 0.01% + COC.", "Prune/burn twigs before monsoon.", "Control leaf miners."] }
+        ],
+        "Grapevine": [
+            { name: "Downy Mildew", symptoms: ["Translucent yellow leaf spots.", "White growth on berries.", "Infected berries hard/bluish-green."], cycle: ["Primary: Sporangia/Zoospores.", "Secondary: Oospores in debris."], conditions: "20-22°C and RH 80-100%.", mgmt: ["1% Bordeaux or COC sprays.", "Sanitation; burn fallen leaves.", "Maintain high vines."] },
+            { name: "Powdery Mildew", symptoms: ["Whitish patches cover entire leaf.", "Leaf grey-white, twisted.", "Skin cracking of berries occurs."], cycle: ["Primary: Mycelium in shoots/buds.", "Secondary: Air-borne conidia."], conditions: "Cool dry weather (27-31°C).", mgmt: ["Wettable Sulphur or Karathane.", "Clean cultivation; destroy parts.", "Winter pruning."] },
+            { name: "Anthracnose", symptoms: ["Greyish spots; yellow halo.", "Sunken spots with grey centre.", "Pinkish spore mass in wet weather."], cycle: ["Primary: Mycelium in stem cankers.", "Secondary: Air/water conidia."], conditions: "Warm wet weather; poor drainage.", mgmt: ["Carbendazim + Mancozeb @ 0.2%.", "Bordeaux 1% after pruning.", "Disease-free cuttings."] }
+        ],
+        "Apple": [
+            { name: "Scab", symptoms: ["Black spots on upper leaf surface.", "Blossoms drop due to stem infection.", "Infected fruit distorted/cracked."], cycle: ["Primary: Ascospores from Pseudothecia.", "Secondary: Wind-borne conidia."], conditions: "Wet and cool weather.", mgmt: ["Spray Captan @ 0.2% or Dodine.", "Resistant varieties (Emira).", "Clean cultivation."] },
+            { name: "Powdery Mildew", symptoms: ["Grey patches on leaf underside.", "Leaves longer/narrow; margins curl.", "Twigs covered with mass."], cycle: ["Primary: Mycelium in diseased buds.", "Secondary: Wind-borne conidia."], conditions: "Cool and moist conditions.", mgmt: ["Dinocap @ 0.05% or Wettable Sulphur.", "Pre-bloom lime sulphur (1:60).", "Resistant Maharaja Chunth."] },
+            { name: "Fire Blight", symptoms: ["Blossoms water-soaked, grey-green.", "Shoots form **Shepherd's Crook**.", "Milky sticky ooze droplets."], cycle: ["Primary: Canker margins/Buds.", "Secondary: Bees, Flies, Ants."], conditions: "Warm and humid climate.", mgmt: ["Prune 30cm below infection.", "Disinfect tools: 10% sodium hypochlorite.", "Streptomycin blossom sprays."] },
+            { name: "Crown Gall", symptoms: ["Spherical white outgrowths.", "Galls become hard/corky.", "Affected plants stunted/chlorotic."], cycle: ["Transmission: Bacterial soil wounds."], conditions: "Injuries to roots or stems.", mgmt: ["Crop rotation with maize.", "Avoid injuries to roots.", "Apply Agrobacterium radiobacter."] }
+        ],
+        "Peach": [
+            { name: "Leaf Curl", symptoms: ["Leaves thick, puckered, distorted.", "Areas turn yellowish/grayish.", "Shoots thickened and die."], cycle: ["Primary: Ascospores.", "Secondary: Conidia."], conditions: "Low temperature; high humidity.", mgmt: ["Spray COC @ 0.3%.", "Orchard sanitation.", "Winter pruning."] }
+        ],
+        "Strawberry": [
+            { name: "Leaf Spot", symptoms: ["Necrotic spots looks like Bird's-eye.", "White centre; reddish borders.", "Occurs on leaves, fruits, runners."], cycle: ["Primary: Ascospores.", "Secondary: Windblown conidia."], conditions: "Warm and humid weather.", mgmt: ["Use disease-free plants.", "Plant resistant cultivars.", "Soil fumigation; Spray COC."] }
+        ]
+    };
+
+    const app = document.getElementById('app');
+    const bc = document.getElementById('bc');
+    const bcCrop = document.getElementById('bc-crop');
+    const bcDisease = document.getElementById('bc-disease');
+
+    function goHome() {
+        bc.style.display = 'none';
+        renderCropList();
+        window.scrollTo(0,0);
+    }
+
+    function renderCropList() {
+        app.innerHTML = '<div class="grid" id="cropGrid"></div>';
+        const grid = document.getElementById('cropGrid');
+        Object.keys(data).forEach(crop => {
+            const div = document.createElement('div');
+            div.className = 'crop-card';
+            div.innerText = crop;
+            div.onclick = () => selectCrop(crop);
+            grid.appendChild(div);
+        });
+    }
+
+    function selectCrop(crop) {
+        bc.style.display = 'flex';
+        bcCrop.innerText = ' > ' + crop;
+        bcDisease.innerText = '';
+        
+        app.innerHTML = `
+            <button class="back-btn" onclick="goHome()">← Back to Crops</button>
+            <div class="grid" id="diseaseGrid"></div>
+        `;
+        const grid = document.getElementById('diseaseGrid');
+        data[crop].forEach((disease, index) => {
+            const div = document.createElement('div');
+            div.className = 'disease-card';
+            div.innerText = disease.name;
+            div.onclick = () => selectDisease(crop, index);
+            grid.appendChild(div);
+        });
+        window.scrollTo(0,0);
+    }
+
+    function selectDisease(crop, index) {
+        const d = data[crop][index];
+        bcDisease.innerText = ' > ' + d.name;
+        
+        app.innerHTML = `
+            <button class="back-btn" onclick="selectCrop('${crop}')">← Back to ${crop}</button>
+            <div class="details-view">
+                <div class="details-header">${d.name}</div>
+                <div class="spec-box">
+                    <span class="label">Symptoms</span>
+                    <ul>${d.symptoms.map(s => `<li>${s}</li>`).join('')}</ul>
+                </div>
+                <div class="spec-box">
+                    <span class="label">Disease Cycle</span>
+                    <ul>${d.cycle.map(c => `<li>${c}</li>`).join('')}</ul>
+                </div>
+                <div class="spec-box">
+                    <span class="label">Favorable Conditions</span>
+                    <div class="fav-pill">${d.conditions}</div>
+                </div>
+                <div class="spec-box">
+                    <span class="label">Management</span>
+                    <ul>${d.mgmt.map(m => `<li>${m}</li>`).join('')}</ul>
+                </div>
+            </div>
+        `;
+        window.scrollTo(0,0);
+    }
+
+    // Initialize
+    goHome();
+</script>
+</body>
+</html>
